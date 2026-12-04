@@ -440,7 +440,7 @@ Public Function CreateFilter(ByVal cOperator As CONDITION_OPERATOR _
             Set .Value = compareValue
         Else
             .Value = compareValue
-            If .Rank = vbEmpty Then .Rank = rankText
+            If .Rank = rankEmpty Then .Rank = rankText
         End If
     End With
 End Function
@@ -1155,7 +1155,7 @@ Private Function GetUniqueTextKey(ByRef v As Variant) As String
     Case vbEmpty:   GetUniqueTextKey = "Empty_1"
     Case vbError:   GetUniqueTextKey = CStr(v) & "_2"
     Case vbBoolean: GetUniqueTextKey = CStr(v) & "_3"
-    Case vbString:  GetUniqueTextKey = CStr(v) & "_4"
+    Case vbString:  GetUniqueTextKey = Len(v) & CStr(v) & "_4"
     Case vbDate:    GetUniqueTextKey = CStr(CDbl(v)) & "_5"
     Case vbByte, vbInteger, vbLong, vbLongLong 'Integer
         GetUniqueTextKey = CStr(v) & "_5"
@@ -3258,11 +3258,14 @@ Private Sub AddToCollection(ByRef values As Variant _
                 Set coll = AddNewCollectionTo(coll)
             End If
             If traverseType = rowWise And dimsCount > 1 Then
-                values = NDArrayTo1DArray(values, rowWise)
+                For Each v In NDArrayTo1DArray(values, rowWise)
+                    AddToCollection v, coll, nestType, traverseType, hasMultiItems
+                Next v
+            Else
+                For Each v In values
+                    AddToCollection v, coll, nestType, traverseType, hasMultiItems
+                Next v
             End If
-            For Each v In values
-                AddToCollection v, coll, nestType, traverseType, hasMultiItems
-            Next v
         End If
     Else
         coll.Add values
